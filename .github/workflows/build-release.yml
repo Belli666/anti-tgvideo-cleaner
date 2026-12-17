@@ -1,0 +1,159 @@
+name: Build, Audit & Release Anti-TgVideo Cleaner
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Run Detection Engine Unit Tests
+        run: gradle -p android-app testDebugUnitTest --info
+
+      - name: Prepare Release Signing Keystore
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="${RUNNER_TEMP}/release.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+            echo "key_mode=permanent" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=${KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+          else
+            # Fallback self-signed CI key so first release APK is immediately installable on Android.
+            # For seamless in-place updates across releases, configure KEYSTORE_* secrets in GitHub Settings.
+            PASS="ci-public-build-key"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$PASS" \
+              -alias "antitgvideo" \
+              -keypass "$PASS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 3650 \
+              -dname "CN=Anti-TgVideo Cleaner Open Source, O=Community Defense, C=XX"
+            echo "key_mode=ephemeral-ci" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=${PASS}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=antitgvideo" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=${PASS}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Signed Release APK (Unobfuscated / Auditable)
+        run: gradle -p android-app assembleRelease --no-daemon
+
+      - name: Audit Compiled APK Permissions (ZERO INTERNET Gate)
+        id: audit
+        run: |
+          APK_SRC="android-app/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            echo "ERROR: Expected release APK not found at $APK_SRC"
+            exit 1
+          fi
+
+          VERSION_TAG="${GITHUB_REF_NAME:-dev}"
+          SAFE_TAG="$(echo "$VERSION_TAG" | tr '/ ' '__')"
+          mkdir -p dist
+          OUT_APK="dist/Anti-TgVideo-Cleaner-${SAFE_TAG}.apk"
+          cp "$APK_SRC" "$OUT_APK"
+
+          AAPT2="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)"
+          AUDIT_FILE="dist/PERMISSIONS_AUDIT.txt"
+          {
+            echo "=== Anti-TgVideo Cleaner — Automated Build-Time Permission Audit ==="
+            echo "Build ref: ${GITHUB_REF_NAME}"
+            echo "Commit SHA: ${GITHUB_SHA}"
+            echo "Signing mode: ${{ steps.signing.outputs.key_mode }}"
+            echo ""
+            echo "Declared permissions inside compiled APK:"
+          } > "$AUDIT_FILE"
+
+          if [ -n "$AAPT2" ]; then
+            "$AAPT2" dump permissions "$OUT_APK" | tee -a "$AUDIT_FILE"
+            if "$AAPT2" dump permissions "$OUT_APK" | grep -qi "android.permission.INTERNET"; then
+              echo "FATAL AUDIT FAILURE: INTERNET permission detected in compiled APK!"
+              exit 1
+            fi
+            if "$AAPT2" dump permissions "$OUT_APK" | grep -qi "ACCESS_NETWORK_STATE"; then
+              echo "FATAL AUDIT FAILURE: ACCESS_NETWORK_STATE permission detected in compiled APK!"
+              exit 1
+            fi
+            echo "" >> "$AUDIT_FILE"
+            echo "AUDIT RESULT: PASS — ZERO INTERNET / ZERO NETWORK PERMISSIONS." >> "$AUDIT_FILE"
+          else
+            echo "(aapt2 not found on runner; verify AndroidManifest.xml directly)" >> "$AUDIT_FILE"
+          fi
+
+          (cd dist && sha256sum "$(basename "$OUT_APK")" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+          echo "apk_path=${OUT_APK}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anti-TgVideo-Cleaner-Build
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+            dist/PERMISSIONS_AUDIT.txt
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Anti-TgVideo Cleaner ${{ github.ref_name }}"
+          draft: false
+          prerelease: false
+          body: |
+            ## Офлайн-сканер от Telegram-трояна «Видео .apk» (s-sdk / CraneRAT)
+
+            > **ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ (DISCLAIMER):**
+            > Программа и инструкции распространяются с открытым исходным кодом (лицензия MIT) **«КАК ЕСТЬ» (AS IS)**, без каких-либо гарантий. Вы скачиваете и используете файлы **полностью на свой страх и риск**. Автор не несёт ответственности за любые сбои, потерю данных или действия пользователя.
+
+            ### Как убедиться, что APK чистый (не вирус):
+            1. **Собран автоматически серверами GitHub** напрямую из этого открытого исходного кода (см. вкладку *Actions*).
+            2. **0 прав на интернет (`NO INTERNET`)** — автоматическая проверка `PERMISSIONS_AUDIT.txt` в этом релизе подтверждает, что приложение физически не может отправлять данные в сеть.
+            3. **Без обфускации (`minifyEnabled false`)** — любой специалист может открыть APK в JADX и прочитать ровно тот же код, что в репозитории.
+            4. Сверьте контрольную сумму из файла `SHA256SUMS.txt` и при желании проверьте `.apk` на [VirusTotal](https://www.virustotal.com/).
+
+            ### Состав релиза:
+            - `Anti-TgVideo-Cleaner-*.apk` — офлайн-сканер для Android 7.0+ (находит Stage 1 и скрытый полиморфный Stage 2, открывает системное удаление или ведёт через Безопасный режим).
+            - `PERMISSIONS_AUDIT.txt` — автоматический отчёт разрешений собранного APK.
+            - `SHA256SUMS.txt` — SHA-256 контрольная сумма файла.
+            - `TrojanCleaner.ps1` и `Start-Cleaner.bat` — ПК-утилита глубокой очистки через USB/ADB (если телефон сильно заблокирован трояном и есть компьютер).
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+            dist/PERMISSIONS_AUDIT.txt
+            pc-adb-cleaner/TrojanCleaner.ps1
+            pc-adb-cleaner/Start-Cleaner.bat

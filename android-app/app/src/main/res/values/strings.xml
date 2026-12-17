@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anti-TgVideo Cleaner</string>
+    <string name="app_subtitle">Офлайн-сканер от Telegram-трояна «Видео .apk» (s-sdk / CraneRAT)</string>
+    <string name="offline_badge">100% ОФЛАЙН • НЕТ ПРАВА НА ИНТЕРНЕТ</string>
+
+    <string name="btn_scan_now">Проверить телефон</string>
+    <string name="btn_scanning">Идёт локальная проверка…</string>
+    <string name="btn_safe_mode_guide">Безопасный режим (если не удаляется)</string>
+    <string name="btn_transparency">Проверить права и отказ от ответственности</string>
+    <string name="btn_fix_telegram">Запретить APK в Telegram</string>
+    <string name="btn_fix_whatsapp">Запретить APK в WhatsApp</string>
+    <string name="btn_open_vpn">Проверить VPN в настройках</string>
+    <string name="btn_open_accessibility">Проверить Спецвозможности</string>
+    <string name="btn_open_admins">Администраторы устройства</string>
+
+    <string name="status_idle_title">Готов к локальной проверке</string>
+    <string name="status_idle_desc">Нажмите «Проверить телефон», чтобы найти Stage 1 дроппер и скрытый полиморфный Stage 2 троян (даже со случайным именем пакета).</string>
+
+    <string name="disclaimer_title">Отказ от ответственности (AS IS)</string>
+    <string name="disclaimer_body">Данная программа является открытым (Open Source, лицензия MIT) офлайн-инструментом диагностики.\n\n• Программа НЕ ИМЕЕТ доступа к интернету и ничего не отправляет.\n• Она ничего не удаляет тайно — любое удаление подтверждается вами через системное окно Android.\n• Предоставляется «КАК ЕСТЬ» (AS IS), без каких-либо гарантий.\n• Вы используете программу полностью на свой страх и риск. Автор не несёт ответственности за любые сбои, потерю данных или действия пользователя.\n\nНажимая «Принимаю», вы подтверждаете согласие с этими условиями.</string>
+    <string name="disclaimer_accept">Принимаю (на свой страх и риск)</string>
+    <string name="disclaimer_exit">Выйти</string>
+</resources>

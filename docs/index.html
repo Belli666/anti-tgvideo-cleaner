@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anti-TgVideo Cleaner — Помощник очистки Android без установки программ</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: #12332a;
+      --amber: #f59e0b;
+      --amber-bg: #3b2f17;
+      --red: #ef4444;
+      --red-bg: #3f1d24;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--green);
+      color: var(--green);
+      background: var(--green-bg);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 4px 0 8px; font-size: 24px; line-height: 1.25; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+    p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .disclaimer {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+    .danger-box {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #fecaca;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button.choice {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    button.choice.active {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: #a7f3d0;
+    }
+    .step-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .step-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .step-item.done {
+      border-color: var(--green);
+      opacity: 0.72;
+    }
+    .step-item input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+    }
+    .step-title { font-weight: 700; font-size: 14px; color: var(--text); display: block; }
+    .step-desc { font-size: 13px; color: var(--muted); display: block; margin-top: 3px; }
+    code {
+      background: #020617;
+      color: #fbbf24;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .cta {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 18px 0 28px;
+    }
+    ul.trust { padding-left: 18px; margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    ul.trust li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <span class="pill">БЕЗ УСТАНОВКИ ПРОГРАММ • 100% ОТКРЫТЫЙ КОД</span>
+  <h1>Anti-TgVideo Cleaner — Пошаговая очистка телефона</h1>
+  <p>Интерактивное руководство по удалению 2-этапного Android-трояна из Telegram (файлы вида <code>Video_09.04.2022.apk</code>, маскируется под <code>Mi Video-Short Video Download.</code> / <code>System Tools</code> / скрытый Stage 2 пакет).</p>
+
+  <div class="disclaimer">
+    <strong>Отказ от ответственности (AS IS):</strong> Эта страница и открытый проект распространяются бесплатно по лицензии MIT исключительно в защитных и ознакомительных целях. Вы выполняете все действия и/или скачиваете файлы <strong>полностью на свой страх и риск</strong>. Автор не несёт никакой ответственности за возможные сбои, потерю данных или последствия использования.
+  </div>
+
+  <div class="card">
+    <h2>1. Выберите марку вашего телефона</h2>
+    <p>Инструкция входа в Безопасный режим подстроится автоматически под вашу модель.</p>
+    <div class="btn-grid" id="brandButtons">
+      <button class="choice active" data-brand="xiaomi">Xiaomi / Redmi / POCO</button>
+      <button class="choice" data-brand="samsung">Samsung</button>
+      <button class="choice" data-brand="honor">Honor / Huawei</button>
+      <button class="choice" data-brand="oppo">Realme / OPPO / Vivo</button>
+      <button class="choice" data-brand="other">Pixel / Другой Android</button>
+    </div>
+
+    <h2 style="margin-top:16px;">2. Что происходит на телефоне?</h2>
+    <div class="btn-grid" id="severityButtons">
+      <button class="choice active" data-sev="hard">Дал права / не даёт себя удалить</button>
+      <button class="choice" data-sev="soft">Только открыл APK и сразу закрыл</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="planTitle">Ваш план очистки (нажимайте на пункты, чтобы отмечать)</h2>
+    <div id="brandSafeModeBox" class="danger-box"></div>
+    <ul class="step-list" id="checklist"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Хотите автоматическую проверку на телефоне?</h2>
+    <p>Если на телефоне не получается найти скрытый пакет вручную (Stage 2 генерирует случайное имя пакета вроде <code>com.xxxxxx.yyyyyy</code> и прячет иконку), вы можете скачать наш <strong>офлайн Android-сканер</strong> из раздела <strong>GitHub Releases</strong> (или ПК-скрипт по USB/ADB для сложных случаев).</p>
+    <ul class="trust">
+      <li><strong>Почему это НЕ вирус:</strong> у Android-сканера <strong>ВООБЩЕ НЕТ права <code>INTERNET</code></strong> — он физически не может выйти в сеть или что-либо отправить.</li>
+      <li><strong>Публичная сборка GitHub Actions:</strong> APK собирается серверами GitHub из открытого кода без обфускации; рядом с каждым релизом лежит автоматический отчёт <code>PERMISSIONS_AUDIT.txt</code> и контрольная сумма <code>SHA256SUMS.txt</code>.</li>
+      <li>Перед установкой любого файла вы можете сами проверить его на VirusTotal и прочитать исходный код.</li>
+    </ul>
+    <a class="cta" id="releasesLink" href="https://github.com/Belli666/anti-tgvideo-cleaner/releases" target="_blank" rel="noopener">Открыть GitHub Releases (скачать по желанию)</a>
+  </div>
+
+  <div class="footer">
+    Open Source (MIT License) • Ноль трекеров и ноль сетевых запросов • Все действия выполняются на ваш страх и риск.
+  </div>
+</div>
+
+<script>
+  const SAFE_MODE_TIPS = {
+    xiaomi: "<strong>Вход в Безопасный режим (Xiaomi / Redmi / POCO):</strong><br>1. Перезагрузите телефон.<br>2. Как только появится логотип MIUI / HyperOS / Redmi — зажмите и НЕ ОТПУСКАЙТЕ кнопку <strong>«Громкость ВНИЗ»</strong> до самой загрузки рабочего стола.<br>3. В левом нижнем углу появится надпись «Безопасный режим» — теперь вирус полностью заморожен.",
+    samsung: "<strong>Вход в Безопасный режим (Samsung):</strong><br>1. Зажмите кнопку питания (или шторку → иконка питания).<br>2. Нажмите и <strong>УДЕРЖИВАЙТЕ 2 секунды</strong> кнопку «Выключение» на экране.<br>3. Появится зелёная кнопка <strong>«Безопасный режим»</strong> — нажмите её.",
+    honor: "<strong>Вход в Безопасный режим (Honor / Huawei):</strong><br>1. Полностью выключите телефон.<br>2. Включите его, и при появлении логотипа Honor/Huawei зажмите <strong>«Громкость ВНИЗ»</strong> до загрузки экрана.<br>3. Внизу слева появится «Безопасный режим».",
+    oppo: "<strong>Вход в Безопасный режим (Realme / OPPO / Vivo):</strong><br>1. Зажмите кнопку питания → удерживайте на экране пункт <strong>«Выключить»</strong> 2–3 секунды.<br>2. Подтвердите перезагрузку в «Безопасный режим» (если не сработало — при включении держите «Громкость ВНИЗ»).",
+    other: "<strong>Вход в Безопасный режим (Android / Pixel / Motorola):</strong><br>1. Зажмите кнопку питания → удерживайте на экране пункт <strong>«Выключить»</strong> 2–3 секунды.<br>2. Нажмите «ОК» для перезагрузки в Безопасный режим."
+  };
+
+  let currentBrand = "xiaomi";
+  let currentSev = "hard";
+
+  function buildSteps() {
+    const steps = [];
+    if (currentSev === "hard") {
+      steps.push({
+        t: "Отключите интернет (Режим полёта)",
+        d: "Включите «Режим полёта», чтобы троян прямо сейчас не мог получать команды и считывать экран/SMS."
+      });
+      steps.push({
+        t: "Перезагрузите телефон в Безопасный режим",
+        d: "Следуйте инструкции выше для вашей модели. В Безопасном режиме Android отключает Спецвозможности и самозащиту трояна."
+      });
+      steps.push({
+        t: "Снимите «Администратора устройства» (в Безопасном режиме)",
+        d: "Настройки → Пароли и безопасность (или Безопасность) → Администраторы устройства → отключите любое незнакомое приложение (например «System Tools» или без названия)."
+      });
+    }
+
+    steps.push({
+      t: "Удалите оба этапа трояна (Stage 1 и скрытый Stage 2)",
+      d: "Настройки → Приложения → Все приложения. Ищите и удалите: 1) «Mi Video-Short Video Download.» (не путать с системным Mi Video!); 2) скрытое приложение «System Tools» или приложение БЕЗ иконки / с пустым названием в самом низу списка (случайный ID вида com.xxxxxx.yyyyyy)."
+    });
+    steps.push({
+      t: "Проверьте VPN, Спецвозможности и SMS по умолчанию",
+      d: "Убедитесь, что в Настройки → VPN нет профиля «MediaSync» / «Mink», в «Спецвозможностях» (Скачанные приложения) всё незнакомое выключено, а SMS по умолчанию — ваше обычное приложение «Сообщения»."
+    });
+    steps.push({
+      t: "Удалите скачанный файл-приманку (.apk)",
+      d: "Откройте «Файлы» / «Проводник» → Загрузки (Downloads) и папку Telegram/WhatsApp Documents → удалите все файлы вроде Video_*.apk."
+    });
+    steps.push({
+      t: "Запретите Telegram и WhatsApp устанавливать приложения",
+      d: "Настройки → Приложения → Telegram (и WhatsApp) → «Установка неизвестных приложений» → ВЫКЛЮЧИТЬ. Это главная защита от повторного заражения."
+    });
+    steps.push({
+      t: "Выйдите из Безопасного режима и проверьте аккаунты",
+      d: "Обычная перезагрузка вернёт нормальный режим. Срочно проверьте: Telegram → Настройки → Устройства (завершите чужие сеансы), банковские приложения и историю SMS. Прогоните проверку Google Play Protect."
+    });
+
+    const box = document.getElementById("brandSafeModeBox");
+    box.style.display = currentSev === "hard" ? "block" : "none";
+    box.innerHTML = SAFE_MODE_TIPS[currentBrand];
+
+    const ul = document.getElementById("checklist");
+    ul.innerHTML = "";
+    steps.forEach((s, idx) => {
+      const li = document.createElement("li");
+      li.className = "step-item";
+      li.innerHTML = `<input type="checkbox" id="st_${idx}"><div><span class="step-title">${idx + 1}. ${s.t}</span><span class="step-desc">${s.d}</span></div>`;
+      const cb = li.querySelector("input");
+      li.addEventListener("click", (e) => {
+        if (e.target !== cb) cb.checked = !cb.checked;
+        li.classList.toggle("done", cb.checked);
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  document.querySelectorAll("#brandButtons button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#brandButtons button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentBrand = btn.dataset.brand;
+      buildSteps();
+    });
+  });
+
+  document.querySelectorAll("#severityButtons button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#severityButtons button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentSev = btn.dataset.sev;
+      buildSteps();
+    });
+  });
+
+  // Automatically point GitHub Pages URL (<user>.github.io/<repo>/) to https://github.com/<user>/<repo>/releases
+  (function fixReleasesLink() {
+    const h = window.location.hostname;
+    const p = window.location.pathname.split("/").filter(Boolean);
+    if (h.endsWith(".github.io") && p.length >= 1) {
+      const user = h.replace(".github.io", "");
+      document.getElementById("releasesLink").href = `https://github.com/${user}/${p[0]}/releases`;
+    }
+  })();
+
+  buildSteps();
+</script>
+</body>
+</html>
